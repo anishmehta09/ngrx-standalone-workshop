@@ -11,6 +11,10 @@ import { SpinnerComponent } from "../../common/spinner/spinner.component";
 import { RouterLink } from "@angular/router";
 import { MatCardModule } from "@angular/material/card";
 import { AsyncPipe, CommonModule } from "@angular/common";
+import { GlobalState } from "../product.reducer";
+import { Store } from "@ngrx/store";
+import { selectProducts } from "../product.selectors";
+import { productOpened } from "./actions";
 
 @Component({
   selector: "ngrx-workshop-home",
@@ -31,12 +35,15 @@ export class ProductListComponent implements OnInit {
 
   constructor(
     private readonly productService: ProductService,
-    private readonly ratingService: RatingService
+    private readonly ratingService: RatingService,
+    private readonly store: Store<GlobalState>
   ) {}
+
+  products1$ = this.store.select(selectProducts);
 
   ngOnInit() {
     this.products$ = this.productService.getProducts();
-
+    this.store.dispatch(productOpened());
     this.customerRatings$ = this.ratingService.getRatings().pipe(
       map((ratingsArray) =>
         // Convert from Array to Indexable.

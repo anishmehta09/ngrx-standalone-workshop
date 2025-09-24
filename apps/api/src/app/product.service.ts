@@ -11,6 +11,9 @@ function stripDescription(originalData: Product[]): BasicProduct[] {
 @Injectable()
 export class ProductService {
   getProductList(): BasicProduct[] {
+    if (Math.random() < 0.25) {
+      throw new Error('Random failure occurred. Please try again.');
+    }
     return stripDescription(data);
   }
 
