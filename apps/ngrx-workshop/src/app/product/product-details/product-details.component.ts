@@ -1,4 +1,9 @@
-import { AsyncPipe, CommonModule, CurrencyPipe, Location } from "@angular/common";
+import {
+  AsyncPipe,
+  CommonModule,
+  CurrencyPipe,
+  Location,
+} from "@angular/common";
 import { ChangeDetectionStrategy, Component } from "@angular/core";
 import { ActivatedRoute, ParamMap } from "@angular/router";
 import { Rating } from "@angular-monorepo/api-interfaces";
@@ -13,8 +18,13 @@ import { StarsComponent } from "../../common/stars/stars.component";
 import { SpinnerComponent } from "../../common/spinner/spinner.component";
 import { MatCardModule } from "@angular/material/card";
 import { ReviewsComponent } from "./reviews/reviews.component";
-import { Store } from "@ngrx/store";
+import { select, Store } from "@ngrx/store";
 import { cartActions } from "../../cart/actions";
+import { productDetailsOpened } from "./actions";
+import {
+  selectCurrentProduct,
+  selectCurrentProductId,
+} from "../product.selectors";
 
 @Component({
   selector: "ngrx-workshop-product-details",
@@ -37,15 +47,16 @@ export class ProductDetailsComponent {
   readonly productId$ = this.router.paramMap.pipe(
     map((params: ParamMap) => params.get("productId")),
     filter((id: string | null): id is string => id != null),
-    shareReplay({ bufferSize: 1, refCount: true })
+    shareReplay({ bufferSize: 1, refCount: true }),
   );
 
-  readonly product$ = this.productId$.pipe(
-    switchMap((id) => this.productService.getProduct(id))
-  );
+  // readonly product$ = this.productId$.pipe(
+  //   switchMap((id) => this.productService.getProduct(id)),
+  // );
+  readonly product$ = this.store.select(selectCurrentProduct);
 
   protected customerRating$ = new BehaviorSubject<number | undefined>(
-    undefined
+    undefined,
   );
 
   constructor(
@@ -54,12 +65,13 @@ export class ProductDetailsComponent {
     private readonly ratingService: RatingService,
     private readonly cartService: CartService,
     private readonly location: Location,
-    private readonly store: Store
+    private readonly store: Store,
   ) {
+    this.store.dispatch(productDetailsOpened());
     this.productId$
       .pipe(switchMap((id) => this.ratingService.getRating(id)))
       .subscribe((productRating) =>
-        this.customerRating$.next(productRating && productRating.rating)
+        this.customerRating$.next(productRating && productRating.rating),
       );
   }
 
@@ -68,19 +80,19 @@ export class ProductDetailsComponent {
       .setRating({ productId, rating })
       .pipe(
         map((arr) =>
-          arr.find((productRating) => productId === productRating.productId)
+          arr.find((productRating) => productId === productRating.productId),
         ),
         filter(
           (productRating): productRating is NonNullable<typeof productRating> =>
-            productRating != null
+            productRating != null,
         ),
-        map((productRating) => productRating.rating)
+        map((productRating) => productRating.rating),
       )
       .subscribe((newRating) => this.customerRating$.next(newRating));
   }
 
   addToCart(productId: string) {
-    console.log('Add to cart clicked for', productId);
+    console.log("Add to cart clicked for", productId);
     this.store.dispatch(cartActions.addToCartClicked({ productId }));
     // this.cartService.addProduct(productId);
   }
