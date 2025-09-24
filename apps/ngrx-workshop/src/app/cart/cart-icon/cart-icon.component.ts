@@ -1,11 +1,12 @@
-import { ChangeDetectionStrategy, Component } from "@angular/core";
-import { map } from "rxjs";
+import { ChangeDetectionStrategy, Component, inject } from "@angular/core";
 
 import { CartService } from "../cart.service";
 import { MatIconModule } from "@angular/material/icon";
 import { MatButtonModule } from "@angular/material/button";
 import { RouterLink } from "@angular/router";
 import { AsyncPipe } from "@angular/common";
+import { Store } from "@ngrx/store";
+import { selectCartItemCount } from "../cart.selectors";
 
 @Component({
   selector: "ngrx-workshop-cart",
@@ -21,13 +22,15 @@ import { AsyncPipe } from "@angular/common";
   `,
 })
 export class CartIconComponent {
-  cartItemsCounter$ = this.cartService.cartItems$.pipe(
-    map((cartItems) =>
-      cartItems.reduce((acc, { quantity }) => acc + quantity, 0)
-    )
-  );
+  // cartItemsCounter$ = this.cartService.cartItems$.pipe(
+  //   map((cartItems) =>
+  //     cartItems.reduce((acc, { quantity }) => acc + quantity, 0)
+  //   )
+  // );
+    cartItemsCounter$ = this.store.select(selectCartItemCount)
 
-  constructor(private readonly cartService: CartService) {
+
+  constructor(private readonly cartService: CartService, private store: Store  ) {
     this.cartService.getCartProducts();
   }
 }

@@ -13,6 +13,8 @@ import { StarsComponent } from "../../common/stars/stars.component";
 import { SpinnerComponent } from "../../common/spinner/spinner.component";
 import { MatCardModule } from "@angular/material/card";
 import { ReviewsComponent } from "./reviews/reviews.component";
+import { Store } from "@ngrx/store";
+import { cartActions } from "../../cart/actions";
 
 @Component({
   selector: "ngrx-workshop-product-details",
@@ -51,7 +53,8 @@ export class ProductDetailsComponent {
     private readonly productService: ProductService,
     private readonly ratingService: RatingService,
     private readonly cartService: CartService,
-    private readonly location: Location
+    private readonly location: Location,
+    private readonly store: Store
   ) {
     this.productId$
       .pipe(switchMap((id) => this.ratingService.getRating(id)))
@@ -77,7 +80,9 @@ export class ProductDetailsComponent {
   }
 
   addToCart(productId: string) {
-    this.cartService.addProduct(productId);
+    console.log('Add to cart clicked for', productId);
+    this.store.dispatch(cartActions.addToCartClicked({ productId }));
+    // this.cartService.addProduct(productId);
   }
 
   back() {
